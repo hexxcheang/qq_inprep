@@ -1,0 +1,205 @@
+<style>
+.eptx-wrap{max-width:960px;margin:0 auto;color:#1b2a3a;line-height:1.45;font-size:15px}
+.eptx-wrap *{box-sizing:border-box}
+.eptx-wrap h2{font-size:1.5em;margin:0 0 .4em;color:#0b3d62}
+.eptx-wrap h3{font-size:1.2em;margin:2em 0 .5em;color:#0b3d62}
+.eptx-meta{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px;padding:0;list-style:none}
+.eptx-meta li{background:#e8f6fc;border:1px solid #bfe4f4;border-radius:999px;padding:4px 12px;font-size:.9em}
+.eptx-meta strong{color:#0b3d62}
+.eptx-table{width:100%;border-collapse:collapse;margin:0 0 8px;background:#fff}
+.eptx-table caption{caption-side:top;text-align:left;font-weight:700;font-size:1.05em;padding:10px 12px;background:#0b3d62;color:#fff}
+.eptx-table th,.eptx-table td{border:1px solid #cfdde6;padding:9px 10px;text-align:left;vertical-align:top}
+.eptx-table thead th{background:#83cceb;color:#0b2a40;font-weight:700}
+.eptx-table tbody tr:nth-child(even) td{background:#f6fafc}
+.eptx-table .eptx-c{text-align:center;white-space:nowrap}
+.eptx-table .eptx-time{font-weight:700;white-space:nowrap}
+.eptx-table tr.eptx-break td{background:#fff6e0 !important;font-style:italic}
+.eptx-table tr.eptx-event td{background:#eaf3ff !important;font-weight:600}
+.eptx-table tr.eptx-band td{background:#83cceb !important;color:#0b2a40;font-weight:700}
+.eptx-kahoot{display:inline-block;margin-top:4px;background:#46178f;color:#fff;border-radius:4px;padding:1px 7px;font-size:.85em;font-weight:600}
+.eptx-note{margin:6px 0 0;padding:10px 12px;border-left:4px solid #f0a500;background:#fff6e0;font-size:.95em}
+@media (max-width:640px){
+  .eptx-wrap{font-size:14px}
+  .eptx-table th,.eptx-table td{padding:7px 6px}
+  /* Day overview table: stack each time slot into a card */
+  .eptx-stack thead{display:none}
+  .eptx-stack,.eptx-stack tbody,.eptx-stack tr,.eptx-stack td{display:block;width:100%}
+  .eptx-stack caption{display:block}
+  .eptx-stack tr{margin:0 0 10px;border:1px solid #cfdde6;border-radius:6px;overflow:hidden}
+  .eptx-stack td{border:0;border-top:1px solid #e3ecf1}
+  .eptx-stack tr td:first-child{border-top:0;background:#0b3d62 !important;color:#fff;font-style:normal}
+  .eptx-stack td[data-label]:not(:first-child)::before{content:attr(data-label);display:block;font-size:.78em;font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:#5b7385;font-style:normal;margin-bottom:2px}
+  /* Session tables: keep 4 columns, tighten widths */
+  .eptx-session th:first-child,.eptx-session td:first-child{width:38px}
+  .eptx-session .eptx-c{white-space:normal}
+}
+</style>
+
+<div class="eptx-wrap">
+
+  <h2>Day 2 Program @ EPTEX</h2>
+
+  <!-- ===== DAY 2 OVERVIEW ===== -->
+  <table class="eptx-table eptx-stack">
+    <caption>DAY 2: December 2, 2026</caption>
+    <thead>
+      <tr>
+        <th>Venue / Time</th>
+        <th>Jasmine Junior</th>
+        <th>EPTEX (Exhibition Hall) Jasmine 3801A-3906</th>
+        <th>Exhibitor Presentation Session</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="eptx-time">8:30 – 10:00 am</td>
+        <td data-label="Jasmine Junior">PDC 1-6</td>
+        <td data-label="EPTEX (Exhibition Hall)">Exhibitor Presentations (A1–A12)<br><span class="eptx-kahoot">Kahoot 10:00 – 10:15 am</span></td>
+        <td data-label="Exhibitor Presentation Session">Session A (9:00 – 10:15 am)</td>
+      </tr>
+      <tr class="eptx-break">
+        <td class="eptx-time">10:00 – 10:25 am</td>
+        <td colspan="2" data-label="Break">25 min Coffee Break @ Exhibition Hall (Jasmine 3801A-3906)</td>
+        <td data-label="Exhibitor Presentation Session">15 min Coffee Break (10:15 – 10:30 am)</td>
+      </tr>
+      <tr>
+        <td class="eptx-time">10:25 – 11:55 am</td>
+        <td data-label="Jasmine Junior">PDC 1-6</td>
+        <td data-label="EPTEX (Exhibition Hall)">Exhibitor Presentations (B13–B26)<br><span class="eptx-kahoot">Kahoot 11:40 – 11:55 am</span></td>
+        <td data-label="Exhibitor Presentation Session">Session B (10:30 – 11:55 am)</td>
+      </tr>
+      <tr class="eptx-event">
+        <td class="eptx-time">12:00 – 1:30 pm</td>
+        <td colspan="3" data-label="Luncheon">EPTC Luncheon at Hibiscus 3611-3713 (exclusively reserved for participants holding EPTC Conference Pass)</td>
+      </tr>
+      <tr class="eptx-band">
+        <td>Venue</td>
+        <td colspan="3">EPTEX (Exhibition Hall) Jasmine 3801A-3906</td>
+      </tr>
+      <tr class="eptx-event">
+        <td class="eptx-time">1:30 – 2:45 pm</td>
+        <td colspan="3" data-label="Industry Forum">Industry Forum on “The New Supply Chain of Materials and Manufacturing: Mapping the Opportunities”</td>
+      </tr>
+      <tr>
+        <td class="eptx-time">2:50 – 3:50 pm</td>
+        <td data-label="Jasmine Junior">FC 1-6</td>
+        <td data-label="EPTEX (Exhibition Hall)">Exhibitor Presentations (C27–C36)<br><span class="eptx-kahoot">Kahoot 3:40 – 3:55 pm</span></td>
+        <td data-label="Exhibitor Presentation Session">Session C (2:50 – 3:55 pm)</td>
+      </tr>
+      <tr class="eptx-break">
+        <td class="eptx-time">3:50 – 4:15 pm</td>
+        <td colspan="2" data-label="Break">25 min Coffee Break @ Exhibition Hall (Jasmine 3801A-3906)</td>
+        <td data-label="Exhibitor Presentation Session">25 min Coffee Break (3:55 – 4:20 pm)</td>
+      </tr>
+      <tr>
+        <td class="eptx-time">4:15 – 5:45 pm</td>
+        <td data-label="Exhibition Hall">Interactive Poster Presentation (Session I) at Exhibition Hall</td>
+        <td data-label="EPTEX (Exhibition Hall)">Exhibitor Presentations (D37–D47)<br><span class="eptx-kahoot">Kahoot 5:15 – 5:30 pm</span></td>
+        <td data-label="Exhibitor Presentation Session">Session D (4:20 – 5:30 pm)</td>
+      </tr>
+      <tr class="eptx-event">
+        <td class="eptx-time">5:45 – 7:00 pm</td>
+        <td colspan="3" data-label="Networking">Sponsor/Exhibitor Networking Night (Jasmine 3801A-3906)</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- ===== SESSION A ===== -->
+  <h3>Exhibitor Presentation Schedule – Session A (12)</h3>
+  <ul class="eptx-meta">
+    <li><strong>Time:</strong> 9:00 – 10:15 am</li>
+    <li><strong>Kahoot:</strong> 10:00 – 10:15 am</li>
+  </ul>
+  <table class="eptx-table eptx-session">
+    <thead><tr><th class="eptx-c">SN</th><th>Company Name</th><th class="eptx-c">Booth</th><th class="eptx-c">Presentation</th></tr></thead>
+    <tbody>
+      <tr><td class="eptx-c">1</td><td>Jiaco Instruments</td><td class="eptx-c">7</td><td class="eptx-c">9:00 – 9:05 am</td></tr>
+      <tr><td class="eptx-c">2</td><td>SET Corporation S.A.</td><td class="eptx-c">3</td><td class="eptx-c">9:05 – 9:10 am</td></tr>
+      <tr><td class="eptx-c">3</td><td>Delo Industrie Klebstoffe</td><td class="eptx-c">1</td><td class="eptx-c">9:10 – 9:15 am</td></tr>
+      <tr><td class="eptx-c">4</td><td>PacTech Asia Sdn Bhd</td><td class="eptx-c">71</td><td class="eptx-c">9:15 – 9:20 am</td></tr>
+      <tr><td class="eptx-c">5</td><td>Dou Yee Enterprises (S) Pte Ltd</td><td class="eptx-c">5</td><td class="eptx-c">9:20 – 9:25 am</td></tr>
+      <tr><td class="eptx-c">6</td><td>Metalor Technologies USA</td><td class="eptx-c">15</td><td class="eptx-c">9:25 – 9:30 am</td></tr>
+      <tr><td class="eptx-c">7</td><td>EV Group (EVG)</td><td class="eptx-c">2</td><td class="eptx-c">9:30 – 9:35 am</td></tr>
+      <tr><td class="eptx-c">8</td><td>Nordson Advanced Technology Singapore</td><td class="eptx-c">6</td><td class="eptx-c">9:35 – 9:40 am</td></tr>
+      <tr><td class="eptx-c">9</td><td>Dr Laser Singapore Pte Ltd</td><td class="eptx-c">29</td><td class="eptx-c">9:40 – 9:45 am</td></tr>
+      <tr><td class="eptx-c">10</td><td>Vinci</td><td class="eptx-c">4</td><td class="eptx-c">9:45 – 9:50 am</td></tr>
+      <tr><td class="eptx-c">11</td><td>MB Automation (M) Sdn Bhd</td><td class="eptx-c">35</td><td class="eptx-c">9:50 – 9:55 am</td></tr>
+      <tr><td class="eptx-c">12</td><td>Symphony Innovation Pte Ltd</td><td class="eptx-c">8</td><td class="eptx-c">9:55 – 10:00 am</td></tr>
+    </tbody>
+  </table>
+  <p class="eptx-note">15 min Coffee Break (10:15 – 10:30 am)</p>
+
+  <!-- ===== SESSION B ===== -->
+  <h3>Exhibitor Presentation Schedule – Session B (14)</h3>
+  <ul class="eptx-meta">
+    <li><strong>Time:</strong> 10:30 – 11:55 am</li>
+    <li><strong>Kahoot:</strong> 11:40 – 11:55 am</li>
+  </ul>
+  <table class="eptx-table eptx-session">
+    <thead><tr><th class="eptx-c">SN</th><th>Company Name</th><th class="eptx-c">Booth</th><th class="eptx-c">Presentation</th></tr></thead>
+    <tbody>
+      <tr><td class="eptx-c">13</td><td>Mindox Techno</td><td class="eptx-c">14</td><td class="eptx-c">10:30 – 10:35 am</td></tr>
+      <tr><td class="eptx-c">14</td><td>C Tech Technology CO., LTD</td><td class="eptx-c">21</td><td class="eptx-c">10:35 – 10:40 am</td></tr>
+      <tr><td class="eptx-c">15</td><td>Teltec Pacific Limited</td><td class="eptx-c">43</td><td class="eptx-c">10:40 – 10:45 am</td></tr>
+      <tr><td class="eptx-c">16</td><td>Crest Innovation (S) Pte Ltd</td><td class="eptx-c">49</td><td class="eptx-c">10:45 – 10:50 am</td></tr>
+      <tr><td class="eptx-c">17</td><td>Heraeus Electronics</td><td class="eptx-c">22</td><td class="eptx-c">10:50 – 10:55 am</td></tr>
+      <tr><td class="eptx-c">18</td><td>TANAKA</td><td class="eptx-c">28</td><td class="eptx-c">10:55 – 11:00 am</td></tr>
+      <tr><td class="eptx-c">19</td><td>Anton Paar Singapore Pte. Ltd.</td><td class="eptx-c">36</td><td class="eptx-c">11:00 – 11:05 am</td></tr>
+      <tr><td class="eptx-c">20</td><td>Nanofilm Technologies</td><td class="eptx-c">42</td><td class="eptx-c">11:05 – 11:10 am</td></tr>
+      <tr><td class="eptx-c">21</td><td>Indium Corporation</td><td class="eptx-c">50</td><td class="eptx-c">11:10 – 11:15 am</td></tr>
+      <tr><td class="eptx-c">22</td><td>Mi EQUIPMENT (M)</td><td class="eptx-c">56</td><td class="eptx-c">11:15 – 11:20 am</td></tr>
+      <tr><td class="eptx-c">23</td><td>WinTech</td><td class="eptx-c">57</td><td class="eptx-c">11:20 – 11:25 am</td></tr>
+      <tr><td class="eptx-c">24</td><td>HX Technology Pte Ltd</td><td class="eptx-c">64</td><td class="eptx-c">11:25 – 11:30 am</td></tr>
+      <tr><td class="eptx-c">25</td><td>Resonac</td><td class="eptx-c">63</td><td class="eptx-c">11:30 – 11:35 am</td></tr>
+      <tr><td class="eptx-c">26</td><td>Evatec AG</td><td class="eptx-c">20</td><td class="eptx-c">11:35 – 11:40 am</td></tr>
+    </tbody>
+  </table>
+  <p class="eptx-note">12:00 – 1:30 pm: EPTC Luncheon at Hibiscus 3611-3713 (exclusively reserved for participants holding EPTC Conference / EPTEX Pass)</p>
+
+  <!-- ===== SESSION C ===== -->
+  <h3>Exhibitor Presentation Schedule – Session C (10)</h3>
+  <ul class="eptx-meta">
+    <li><strong>Time:</strong> 2:50 – 3:55 pm</li>
+    <li><strong>Kahoot:</strong> 3:40 – 3:55 pm</li>
+  </ul>
+  <table class="eptx-table eptx-session">
+    <thead><tr><th class="eptx-c">SN</th><th>Company Name</th><th class="eptx-c">Booth</th><th class="eptx-c">Presentation</th></tr></thead>
+    <tbody>
+      <tr><td class="eptx-c">27</td><td>Lasertec</td><td class="eptx-c">70</td><td class="eptx-c">2:50 – 2:55 pm</td></tr>
+      <tr><td class="eptx-c">28</td><td>iST</td><td class="eptx-c">19</td><td class="eptx-c">2:55 – 3:00 pm</td></tr>
+      <tr><td class="eptx-c">29</td><td>CADIT</td><td class="eptx-c">77</td><td class="eptx-c">3:00 – 3:05 pm</td></tr>
+      <tr><td class="eptx-c">30/31</td><td>A*STAR Institute of Microelectronics</td><td class="eptx-c">16, 17</td><td class="eptx-c">3:05 – 3:15 pm</td></tr>
+      <tr><td class="eptx-c">32</td><td>Tata Electronics</td><td class="eptx-c">34</td><td class="eptx-c">3:15 – 3:20 pm</td></tr>
+      <tr><td class="eptx-c">33</td><td>EPS GuangDong</td><td class="eptx-c">39</td><td class="eptx-c">3:20 – 3:25 pm</td></tr>
+      <tr><td class="eptx-c">34</td><td>LAB14 Singapore</td><td class="eptx-c">13</td><td class="eptx-c">3:25 – 3:30 pm</td></tr>
+      <tr><td class="eptx-c">35</td><td>Sanyu Rec</td><td class="eptx-c">30</td><td class="eptx-c">3:30 – 3:35 pm</td></tr>
+      <tr><td class="eptx-c">36</td><td>Henkel</td><td class="eptx-c">76</td><td class="eptx-c">3:35 – 3:40 pm</td></tr>
+    </tbody>
+  </table>
+  <p class="eptx-note">25 min Coffee Break (3:55 – 4:20 pm)</p>
+
+  <!-- ===== SESSION D ===== -->
+  <h3>Exhibitor Presentation Schedule – Session D (11)</h3>
+  <ul class="eptx-meta">
+    <li><strong>Time:</strong> 4:20 – 5:30 pm</li>
+    <li><strong>Kahoot:</strong> 5:15 – 5:30 pm</li>
+  </ul>
+  <table class="eptx-table eptx-session">
+    <thead><tr><th class="eptx-c">SN</th><th>Company Name</th><th class="eptx-c">Booth</th><th class="eptx-c">Presentation</th></tr></thead>
+    <tbody>
+      <tr><td class="eptx-c">37</td><td>Nova</td><td class="eptx-c">9</td><td class="eptx-c">4:20 – 4:25 pm</td></tr>
+      <tr><td class="eptx-c">38</td><td>InnoLas Semiconductor GmbH</td><td class="eptx-c">33</td><td class="eptx-c">4:25 – 4:30 pm</td></tr>
+      <tr><td class="eptx-c">39</td><td>Keyence</td><td class="eptx-c">10</td><td class="eptx-c">4:30 – 4:35 pm</td></tr>
+      <tr><td class="eptx-c">40</td><td>Forge Nano</td><td class="eptx-c">72</td><td class="eptx-c">4:35 – 4:40 pm</td></tr>
+      <tr><td class="eptx-c">41</td><td>TCL Gtrontec</td><td class="eptx-c">65</td><td class="eptx-c">4:40 – 4:45 pm</td></tr>
+      <tr><td class="eptx-c">42</td><td>Namics</td><td class="eptx-c">66</td><td class="eptx-c">4:45 – 4:50 pm</td></tr>
+      <tr><td class="eptx-c">43</td><td>Moses Lake Industries</td><td class="eptx-c">73</td><td class="eptx-c">4:50 – 4:55 pm</td></tr>
+      <tr><td class="eptx-c">44</td><td>Muegge</td><td class="eptx-c">44</td><td class="eptx-c">4:55 – 5:00 pm</td></tr>
+      <tr><td class="eptx-c">45</td><td>Microsanj, LLC</td><td class="eptx-c">75</td><td class="eptx-c">5:00 – 5:05 pm</td></tr>
+      <tr><td class="eptx-c">46</td><td>SHINE</td><td class="eptx-c">26</td><td class="eptx-c">5:05 – 5:10 pm</td></tr>
+      <tr><td class="eptx-c">47</td><td>Panasonic</td><td class="eptx-c">68</td><td class="eptx-c">5:10 – 5:15 pm</td></tr>
+    </tbody>
+  </table>
+  <p class="eptx-note">5:45 – 7:00 pm: Sponsor/Exhibitor Networking Night (Jasmine 3801A-3906)</p>
+
+</div>
