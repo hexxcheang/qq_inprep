@@ -1,12 +1,16 @@
 """Synthesised soundtrack for the EPTEX logo animation, cue-synced to anim.py.
-Usage: python3 music.py <out.wav>
+Usage: python3 music.py <out.wav> [cues.json]
+With cues.json (written by slides.py) the logo cue flows into a reading bed for the two slides.
 120 BPM, D major pentatonic; 8.5 s stereo 48 kHz."""
 import sys
 import numpy as np
 from scipy.signal import butter, sosfilt, fftconvolve, stft, istft
 from scipy.io import wavfile
 
-SR, DUR = 48000, 8.5
+import json
+CUES = json.load(open(sys.argv[2])) if len(sys.argv) > 2 else None
+SR = 48000
+DUR = CUES['end'] if CUES else 8.5
 N = int(SR * DUR)
 rng = np.random.default_rng(3)
 L = np.zeros(N); Rch = np.zeros(N)
@@ -174,6 +178,59 @@ add(pad([38, 50, 57, 62, 66, 69, 74, 78], 1.5, a=0.01, r=1.0, cutoff=3200), 7.0,
 for m, p in [(74, -0.4), (78, 0.0), (81, 0.4), (86, 0.1)]:
     add(bell(m, 1.5), 7.0, 0.09, pan=p)
     add(pluck(m, 1.5, 0.6), 7.0, 0.12, pan=p)
+
+# ---------- slide bed (only with cues): same key & tempo, flows out of the logo cue ----------
+if CUES:
+    BAR = 2.0
+    _add_logo = add
+    def add(sig, t0, gain=1.0, pan=0.0): _add_logo(sig, t0, gain * 1.25, pan)  # bed +2 dB
+    def bar_section(t_from, t_to, prog, energy):
+        k = 0
+        for t0 in np.arange(t_from, t_to - 1e-6, BAR):
+            b, notes = prog[k % len(prog)]; k += 1
+            add(pad(notes, BAR + 0.3, a=0.35, r=0.5, cutoff=1500 + 900 * energy), t0, 0.15 + 0.03 * energy)
+            for j in range(4 if energy > 0.5 else 2):  # bass
+                step = BAR / (4 if energy > 0.5 else 2)
+                add(bass(b + (12 if (energy > 0.5 and j % 2) else 0), step * 0.9), t0 + j * step, 0.20 + 0.05 * energy)
+            arp = [0, 1, 2, 3, 2, 1, 2, 3] if energy < 0.5 else [0, 2, 1, 3, 2, 3, 1, 2, 0, 2, 1, 3, 2, 3, 1, 3]
+            step = BAR / len(arp)
+            for j, idx in enumerate(arp):
+                add(pluck(notes[idx] + 12, 0.5, 1.2), t0 + j * step, 0.06 + 0.01 * energy, pan=0.45 if j % 2 else -0.45)
+            if t0 >= 10.0:  # shaker 16ths
+                for j in range(16):
+                    add(hat() * (1.0 if j % 4 == 2 else 0.45), t0 + j * BAR / 16, 0.05 + 0.03 * energy, pan=0.25)
+            if t0 >= 12.0:  # kick: half-time while reading, four-on-the-floor on slide 2
+                for j in range(4 if energy > 0.5 else 2):
+                    add(kick(0.8), t0 + j * BAR / (4 if energy > 0.5 else 2), 0.30 + 0.1 * energy)
+            if t0 >= 24.0 or energy > 0.5:  # soft snare on 2 & 4
+                for j in (1, 3):
+                    add(noise_sweep(0.15, 1800, 1000, q=0.5) * np.exp(-tt(int(0.15 * SR)) * 28), t0 + j * 0.5, 0.06 + 0.05 * energy, pan=-0.1)
+
+    P1 = [(50, [62, 66, 69, 74]), (49, [61, 64, 69, 73]), (47, [62, 66, 71, 74]), (43, [62, 67, 71, 74])]  # D A/C# Bm G
+    P2 = [(43, [62, 67, 71, 74]), (42, [62, 66, 69, 74]), (40, [64, 67, 71, 76]), (45, [61, 64, 69, 76])]  # G D/F# Em A
+    s2 = CUES['slide2_start']; fin = CUES['final']
+    add(pad([50, 57, 62, 66, 69], 2.6, a=1.0, r=0.5, cutoff=1400), 7.4, 0.12)  # swell bridging the logo tail
+    bar_section(8.0, s2, P1, 0.0)
+    bar_section(s2, fin, P2, 1.0)
+    # chime as each text group appears (rising pentatonic)
+    for k, t0 in enumerate(CUES['slide1_groups']):
+        add(bell(pent(10 + k % 6), 1.6), t0, 0.04, pan=-0.3 + 0.08 * k)
+    for k, t0 in enumerate(CUES['slide2_groups']):
+        add(bell(pent(11 + k % 6), 1.6), t0, 0.04, pan=0.3 - 0.08 * k)
+    # transition into slide 2: riser, banner-sweep whoosh, cymbal
+    add(noise_sweep(1.5, 400, 7000, q=0.45) * np.linspace(0, 1, int(1.5 * SR)) ** 2.5, s2 - 1.5, 0.16)
+    add(noise_sweep(0.8, 5000, 1500, q=0.5) * np.exp(-tt(int(0.8 * SR)) * 4), s2, 0.12, pan=0.3)
+    add(shimmer_cym(2.5), s2, 0.10); add(taiko(0.6), s2, 0.35)
+    for i, t0 in enumerate(np.linspace(s2, s2 + 0.5, 6)):
+        add(bell(pent(10 + i), 1.2), t0, 0.04, pan=-0.5 + 0.2 * i)
+    # finale: the opening five-note letter motif returns, resolving to D with the tagline glint
+    for i, m in enumerate([74, 76, 78, 81, 86]):
+        add(pluck(m, 1.0), fin - 0.75 + i * 0.13, 0.25, pan=-0.6 + 0.3 * i)
+    add(noise_sweep(1.0, 500, 8000, q=0.4) * np.linspace(0, 1, int(1.0 * SR)) ** 3, fin - 1.0, 0.15)
+    add(taiko(1.0), fin, 0.5); add(kick(1.1), fin, 0.4); add(shimmer_cym(2.5), fin, 0.13)
+    add(pad([38, 50, 57, 62, 66, 69, 74, 78], DUR - fin, a=0.01, r=1.0, cutoff=3000), fin, 0.24)
+    for m, p in [(74, -0.4), (78, 0.0), (81, 0.4), (86, 0.1)]:
+        add(bell(m, 1.5), fin, 0.07, pan=p); add(pluck(m, 1.5, 0.6), fin, 0.09, pan=p)
 
 # ---------- reverb + master ----------
 ir_n = int(1.6 * SR); it = tt(ir_n)
