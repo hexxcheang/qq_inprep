@@ -1,6 +1,6 @@
 """Narrated version: build the voiceover timeline, then mix voice + subtle music.
-  python3 voiceover.py timing <clips_dir> <rows.json> <work_dir>
-      clips_dir holds 00.wav..19.wav (title, slide1 x9, slide2 x9, closing; see narration.json).
+  python3 voiceover.py timing <clips_dir> <rows.json> <work_dir> <narration.json>
+      clips_dir holds <clip>.wav for every clip named in narration.json.
       Writes work_dir/vo.wav, timing.json (for slides.py via TIMING=) and cues.json (for music.py).
   python3 voiceover.py mix <work_dir> <music.wav> <out.wav>
 """
@@ -23,54 +23,91 @@ def frame_rms(x, w):
     n = len(x) // w
     return np.sqrt((x[:n * w].reshape(n, w) ** 2).mean(1) + 1e-12)
 
+TEMPO = float(os.environ.get('VO_TEMPO', '1.12'))      # pitch-preserving speed-up applied to the voice
+MAXPAUSE = float(os.environ.get('VO_MAXPAUSE', '0.30'))  # longest pause kept inside a line (s)
+
+def tighten(x):
+    """Shorten silent gaps inside a line to MAXPAUSE (10 ms crossfades)."""
+    w = int(0.02 * SR); r = frame_rms(x, w); sil = r < r.max() * 10 ** (-40 / 20)
+    keep, i, out, last = int(MAXPAUSE / 0.02), 0, [], 0
+    while i < len(sil):
+        if sil[i]:
+            j = i
+            while j < len(sil) and sil[j]: j += 1
+            if j - i > keep and i > 0 and j < len(sil):
+                cut0 = (i + keep // 2) * w; cut1 = (j - keep // 2) * w
+                out.append(x[last:cut0]); last = cut1
+            i = j
+        else: i += 1
+    out.append(x[last:])
+    y = out[0]; k = int(0.01 * SR)
+    for seg_ in out[1:]:
+        if len(y) > k and len(seg_) > k:
+            y = np.concatenate([y[:-k], y[-k:] * np.linspace(1, 0, k) + seg_[:k] * np.linspace(0, 1, k), seg_[k:]])
+        else: y = np.concatenate([y, seg_])
+    return y
+
+def stretch(x):
+    if abs(TEMPO - 1) < 1e-3: return x
+    import subprocess, tempfile
+    with tempfile.TemporaryDirectory() as d:
+        wavfile.write(f'{d}/a.wav', SR, x.astype(np.float32))
+        subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', f'{d}/a.wav', '-af', f'atempo={TEMPO}', f'{d}/b.wav'], check=True)
+        return wavfile.read(f'{d}/b.wav')[1].astype(np.float64)
+
 def prep(x):
-    """Trim leading/trailing silence and level the speech portion to -20 dBFS RMS."""
+    """Trim leading/trailing silence, tighten pauses, speed up, level speech to -20 dBFS RMS."""
     w = int(0.02 * SR); r = frame_rms(x, w)
     act = r > r.max() * 10 ** (-38 / 20)
     i0, i1 = np.argmax(act), len(act) - np.argmax(act[::-1])
     x = x[max(0, i0 * w - int(0.04 * SR)): min(len(x), i1 * w + int(0.15 * SR))]
+    x = stretch(tighten(x))
     r = frame_rms(x, w); sp = r[r > r.max() * 10 ** (-30 / 20)]
     x = x * (10 ** (-20 / 20) / np.sqrt((sp ** 2).mean()))
     f = np.ones(len(x)); k = int(0.01 * SR); f[:k] = np.linspace(0, 1, k); f[-k:] = np.linspace(1, 0, k)
     return x * f
 
-def snap(t): return BAR0 + BAR * math.ceil((t - BAR0) / BAR - 1e-9)
+def snap(t, step=0.5): return BAR0 + step * math.ceil((t - BAR0) / step - 1e-9)  # next beat
 
 if sys.argv[1] == 'timing':
-    clips_dir, rows_json, work = sys.argv[2:5]
-    clips = [prep(load(os.path.join(clips_dir, f'{i:02d}.wav'))) for i in range(20)]
-    dur = [len(c) / SR for c in clips]
+    clips_dir, rows_json, work, narr_json = sys.argv[2:6]
+    N = json.load(open(narr_json))
+    cache = {}
+    def clip(name):
+        if name not in cache: cache[name] = prep(load(os.path.join(clips_dir, f'{name}.wav')))
+        return cache[name]
     R = json.load(open(rows_json)); words, (G1, G2) = R['words'], R['groups']
-    place = []  # (clip index, start time)
+    place = []  # (clip name, start time)
 
-    def run(groups, wcount, first_clip, t, gap_fn):
+    def run(groups, entries, wcount, t, gap_fn):
         rows_t, vo = [], []
-        for k, g in enumerate(groups):
-            ci = first_clip + k; d = dur[ci]
+        for k, (g, e) in enumerate(zip(groups, entries)):
+            if not e['clip']:  # shown on screen, not narrated
+                for i in g: rows_t.append((i, t - 0.1))
+                vo.append(t); t += 0.6; continue
+            d = len(clip(e['clip'])) / SR
             tot = sum(wcount[i] for i in g); acc = 0
             for i in g:  # each line appears as the narrator reaches it
-                rows_t.append((i, max(0.0, t - 0.25 + d * acc / tot) if acc else t - 0.25)); acc += wcount[i]
-            place.append((ci, t)); vo.append(t); t += d + gap_fn(k)
+                rows_t.append((i, t - 0.25 + d * acc / tot)); acc += wcount[i]
+            place.append((e['clip'], t)); vo.append(t); t += d + gap_fn(k)
         return rows_t, vo, t
 
-    t_title = 9.0; place.append((0, t_title))
-    s1_hdr = {0, 3}
-    rows1, vo1, t = run(G1, words[0], 1, t_title + dur[0] + 0.45, lambda k: 0.3 if k in s1_hdr else 0.75)
-    tr2 = snap(t + 0.8)
-    s2_items = {2, 3, 4, 5}
-    rows2, vo2, t = run(G2, words[1], 10, tr2 + 1.2, lambda k: 0.35 if k in s2_items else 0.7)
-    c0 = t + 0.3; place.append((19, c0)); c1 = c0 + dur[19]
-    fin = snap(c1 + 0.3); end = fin + 3.0
+    t_title = 9.0; place.append((N['title']['clip'], t_title))
+    rows1, vo1, t = run(G1, N['slide1'], words[0], t_title + len(clip(N['title']['clip'])) / SR + 0.35,
+                        lambda k: 0.2 if k in (0, 3) else 0.5)
+    tr2 = snap(t + 0.4)
+    rows2, vo2, t = run(G2, N['slide2'], words[1], tr2 + 1.1, lambda k: 0.25 if k in (2, 3, 4, 5) else 0.45)
+    fin = snap(t + 0.2); end = fin + 2.5
     n = int(end * SR); vo = np.zeros(n)
-    for ci, ts in place:
-        i = int(ts * SR); vo[i:i + len(clips[ci])] += clips[ci][:n - i]
+    for name, ts in place:
+        c = clip(name); i = int(ts * SR); vo[i:i + len(c)] += c[:n - i]
     wavfile.write(os.path.join(work, 'vo.wav'), SR, vo.astype(np.float32))
-    json.dump(dict(end=end, tr2=tr2, glint=fin, rows1=rows1, rows2=rows2, closing_start=c0, closing_end=c1),
+    json.dump(dict(end=end, tr2=tr2, glint=fin, rows1=rows1, rows2=rows2, closing_start=None, closing_end=None),
               open(os.path.join(work, 'timing.json'), 'w'), indent=1)
     json.dump(dict(slide1_start=8.0, slide2_start=tr2, final=fin, end=end, subtle=True,
                    slide1_groups=vo1, slide2_groups=vo2), open(os.path.join(work, 'cues.json'), 'w'), indent=1)
-    print(f'title {t_title:.1f}s | slide1 VO {vo1[0]:.1f}-{vo1[-1] + dur[9]:.1f}s | slide change {tr2:.1f}s | '
-          f'slide2 VO {vo2[0]:.1f}-{vo2[-1] + dur[18]:.1f}s | closing {c0:.1f}-{c1:.1f}s | final chord {fin:.1f}s | end {end:.1f}s')
+    print(f'title {t_title:.1f}s | slide1 VO {vo1[0]:.1f}s.. | slide change {tr2:.1f}s | slide2 VO {vo2[0]:.1f}-{t:.1f}s | '
+          f'final chord {fin:.1f}s | end {end:.1f}s')
 
 elif sys.argv[1] == 'mix':
     work, music_p, out = sys.argv[2:5]

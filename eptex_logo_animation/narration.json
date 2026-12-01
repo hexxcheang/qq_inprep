@@ -1,27 +1,27 @@
 {
- "_note": "Voiceover script: one clip per on-screen text group (slide1/slide2 group order matches slides.py G1/G2). 'say' is the spoken text, adapted for pronunciation only.",
- "title": {"say": "EPTC and EPTEX."},
+ "_note": "Voiceover script, one entry per on-screen text group (order matches slides.py G1/G2). 'say' is spoken text written for pronunciation (EPTEX = 'E P Tex'); 'clip' is the voice file in voice_clips/; null = shown on screen but not narrated. Footer banner is not narrated.",
+ "voice": {"model": "seed_audio", "voice_type": "preset", "voice_id": "0c51919f-0756-5f8d-8169-026a339d8fd7", "speech_rate": 25},
+ "title": {"clip": "title", "say": "EPTC and E P Tex."},
  "slide1": [
-  {"say": "EPTC."},
-  {"say": "Since its inauguration in 1997, EPTC has been established as a highly reputable international electronics packaging conference, and is the I triple E, E P S flagship conference in the Asia and Pacific Region. It aims to cover the complete spectrum of electronics packaging technology."},
-  {"say": "EPTC conference will feature keynotes, technical sessions, invited talks, panels, workshops, sponsorship, exhibitions, and networking activities."},
-  {"say": "EPTEX."},
-  {"say": "EPTEX, the Electronic Packaging Technology Expo, is a new technology-driven exhibition platform at EPTC, which is a grand expo with an attractive agenda complementing EPTC."},
-  {"say": "EPTEX provides greater opportunities for the leading companies to demonstrate their latest products, present technologies, and share services, as well as networking across the electronics packaging ecosystem."},
-  {"say": "EPTEX places companies directly in front of targeted audiences. Ideal for branding, building business relationships, introducing innovations, showcasing products, collecting immediate feedback, and creating excitement around launches and announcements."},
-  {"say": "The three E Packages are initiated to address these needs: Enterprise, Engagement, and Exploration Packages."},
-  {"say": "EPTEX is part of EPTC, and organized by the EPTC Organizing Committee."}
+  {"clip": "s1_0", "say": "EPTC."},
+  {"clip": "s1_1", "say": "Since its inauguration in 1997, EPTC has been established as a highly reputable international electronics packaging conference, and is the I triple E, E P S flagship conference in the Asia and Pacific Region. It aims to cover the complete spectrum of electronics packaging technology."},
+  {"clip": "s1_2", "say": "EPTC conference will feature keynotes, technical sessions, invited talks, panels, workshops, sponsorship, exhibitions, and networking activities."},
+  {"clip": "s1_3", "say": "E P Tex."},
+  {"clip": "s1_4", "say": "E P Tex, the Electronic Packaging Technology Expo, is a new technology driven exhibition platform at EPTC, which is a grand expo with an attractive agenda complementing EPTC."},
+  {"clip": "s1_5", "say": "E P Tex provides greater opportunities for the leading companies to demonstrate their latest products, present technologies, and share services, as well as networking across the electronics packaging ecosystem."},
+  {"clip": "s1_6", "say": "E P Tex places companies directly in front of targeted audiences, ideal for branding, building business relationships, introducing innovations, showcasing products, collecting immediate feedback, and creating excitement around launches and announcements."},
+  {"clip": "s1_7", "say": "The three E Packages are initiated to address these needs: Enterprise, Engagement, and Exploration Packages."},
+  {"clip": null, "say": null}
  ],
  "slide2": [
-  {"say": "EPTC plus EPTEX."},
-  {"say": "One integrated platform for knowledge, innovation, and industrial advancement."},
-  {"say": "EPTC: Exchange knowledge. Advance technology."},
-  {"say": "Explore new technologies."},
-  {"say": "Present your work."},
-  {"say": "Transform your ideas."},
-  {"say": "Connect with peers."},
-  {"say": "EPTEX: Showcase innovation. Accelerate adoption."},
-  {"say": "Uniting Technology, Tools, and Talents. From Package Prototyping to Production. Three T's, three P's."}
- ],
- "closing": {"say": "EPTC 2026. The 28th Electronics Packaging Technology Conference, the I triple E, E P S flagship conference in the Asia Pacific Region. First to fourth of December, 2026, Singapore."}
+  {"clip": "title", "say": "EPTC and E P Tex."},
+  {"clip": "s2_1", "say": "One integrated platform for knowledge, innovation, and industrial advancement."},
+  {"clip": "s2_2", "say": "EPTC: Exchange knowledge. Advance technology."},
+  {"clip": "s2_3", "say": "Explore new technologies."},
+  {"clip": "s2_4", "say": "Present your work."},
+  {"clip": "s2_5", "say": "Transform your ideas."},
+  {"clip": "s2_6", "say": "Connect with peers."},
+  {"clip": "s2_7", "say": "E P Tex: Showcase innovation. Accelerate adoption."},
+  {"clip": "s2_8", "say": "Uniting Technology, Tools, and Talents. From Package Prototyping to Production. Three T's, three P's."}
+ ]
 }

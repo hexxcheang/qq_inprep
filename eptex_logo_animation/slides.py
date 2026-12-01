@@ -70,7 +70,7 @@ if TIMING:
     tm = json.load(open(TIMING))
     T_END, TR2, GLINT = tm['end'], tm['tr2'], tm['glint']
     sched1 = [tuple(x) for x in tm['rows1']]; sched2 = [tuple(x) for x in tm['rows2']]
-    FOOTER_GLOW = (tm['closing_start'], tm['closing_end'])
+    FOOTER_GLOW = (tm['closing_start'], tm['closing_end']) if tm.get('closing_start') is not None else None
 if not TIMING: json.dump(dict(slide1_start=T0, slide1_groups=cues1, slide2_start=TR2, slide2_groups=cues2, end=T_END, final=56.0),
           open(os.path.join(os.path.dirname(OUT) if not PREVIEW else OUT, 'cues.json'), 'w'), indent=1)
 for k, (rr, gs) in enumerate([(rows[0], G1), (rows[1], G2)]):
