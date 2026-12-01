@@ -1,0 +1,27 @@
+{
+ "_note": "Voiceover script: one clip per on-screen text group (slide1/slide2 group order matches slides.py G1/G2). 'say' is the spoken text, adapted for pronunciation only.",
+ "title": {"say": "EPTC and EPTEX."},
+ "slide1": [
+  {"say": "EPTC."},
+  {"say": "Since its inauguration in 1997, EPTC has been established as a highly reputable international electronics packaging conference, and is the I triple E, E P S flagship conference in the Asia and Pacific Region. It aims to cover the complete spectrum of electronics packaging technology."},
+  {"say": "EPTC conference will feature keynotes, technical sessions, invited talks, panels, workshops, sponsorship, exhibitions, and networking activities."},
+  {"say": "EPTEX."},
+  {"say": "EPTEX, the Electronic Packaging Technology Expo, is a new technology-driven exhibition platform at EPTC, which is a grand expo with an attractive agenda complementing EPTC."},
+  {"say": "EPTEX provides greater opportunities for the leading companies to demonstrate their latest products, present technologies, and share services, as well as networking across the electronics packaging ecosystem."},
+  {"say": "EPTEX places companies directly in front of targeted audiences. Ideal for branding, building business relationships, introducing innovations, showcasing products, collecting immediate feedback, and creating excitement around launches and announcements."},
+  {"say": "The three E Packages are initiated to address these needs: Enterprise, Engagement, and Exploration Packages."},
+  {"say": "EPTEX is part of EPTC, and organized by the EPTC Organizing Committee."}
+ ],
+ "slide2": [
+  {"say": "EPTC plus EPTEX."},
+  {"say": "One integrated platform for knowledge, innovation, and industrial advancement."},
+  {"say": "EPTC: Exchange knowledge. Advance technology."},
+  {"say": "Explore new technologies."},
+  {"say": "Present your work."},
+  {"say": "Transform your ideas."},
+  {"say": "Connect with peers."},
+  {"say": "EPTEX: Showcase innovation. Accelerate adoption."},
+  {"say": "Uniting Technology, Tools, and Talents. From Package Prototyping to Production. Three T's, three P's."}
+ ],
+ "closing": {"say": "EPTC 2026. The 28th Electronics Packaging Technology Conference, the I triple E, E P S flagship conference in the Asia Pacific Region. First to fourth of December, 2026, Singapore."}
+}

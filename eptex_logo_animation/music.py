@@ -182,6 +182,7 @@ for m, p in [(74, -0.4), (78, 0.0), (81, 0.4), (86, 0.1)]:
 # ---------- slide bed (only with cues): same key & tempo, flows out of the logo cue ----------
 if CUES:
     BAR = 2.0
+    SUBTLE = CUES.get('subtle', False)  # narration version: no drums, no text chimes
     _add_logo = add
     def add(sig, t0, gain=1.0, pan=0.0): _add_logo(sig, t0, gain * 1.25, pan)  # bed +2 dB
     def bar_section(t_from, t_to, prog, energy):
@@ -196,13 +197,13 @@ if CUES:
             step = BAR / len(arp)
             for j, idx in enumerate(arp):
                 add(pluck(notes[idx] + 12, 0.5, 1.2), t0 + j * step, 0.06 + 0.01 * energy, pan=0.45 if j % 2 else -0.45)
-            if t0 >= 10.0:  # shaker 16ths
+            if t0 >= 10.0 and not SUBTLE:  # shaker 16ths
                 for j in range(16):
                     add(hat() * (1.0 if j % 4 == 2 else 0.45), t0 + j * BAR / 16, 0.05 + 0.03 * energy, pan=0.25)
-            if t0 >= 12.0:  # kick: half-time while reading, four-on-the-floor on slide 2
+            if t0 >= 12.0 and not SUBTLE:  # kick: half-time while reading, four-on-the-floor on slide 2
                 for j in range(4 if energy > 0.5 else 2):
                     add(kick(0.8), t0 + j * BAR / (4 if energy > 0.5 else 2), 0.30 + 0.1 * energy)
-            if t0 >= 24.0 or energy > 0.5:  # soft snare on 2 & 4
+            if (t0 >= 24.0 or energy > 0.5) and not SUBTLE:  # soft snare on 2 & 4
                 for j in (1, 3):
                     add(noise_sweep(0.15, 1800, 1000, q=0.5) * np.exp(-tt(int(0.15 * SR)) * 28), t0 + j * 0.5, 0.06 + 0.05 * energy, pan=-0.1)
 
@@ -211,11 +212,11 @@ if CUES:
     s2 = CUES['slide2_start']; fin = CUES['final']
     add(pad([50, 57, 62, 66, 69], 2.6, a=1.0, r=0.5, cutoff=1400), 7.4, 0.12)  # swell bridging the logo tail
     bar_section(8.0, s2, P1, 0.0)
-    bar_section(s2, fin, P2, 1.0)
+    bar_section(s2, fin, P2, 0.4 if SUBTLE else 1.0)
     # chime as each text group appears (rising pentatonic)
-    for k, t0 in enumerate(CUES['slide1_groups']):
+    for k, t0 in enumerate([] if SUBTLE else CUES['slide1_groups']):
         add(bell(pent(10 + k % 6), 1.6), t0, 0.04, pan=-0.3 + 0.08 * k)
-    for k, t0 in enumerate(CUES['slide2_groups']):
+    for k, t0 in enumerate([] if SUBTLE else CUES['slide2_groups']):
         add(bell(pent(11 + k % 6), 1.6), t0, 0.04, pan=0.3 - 0.08 * k)
     # transition into slide 2: riser, banner-sweep whoosh, cymbal
     add(noise_sweep(1.5, 400, 7000, q=0.45) * np.linspace(0, 1, int(1.5 * SR)) ** 2.5, s2 - 1.5, 0.16)

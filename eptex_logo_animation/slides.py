@@ -47,6 +47,9 @@ for k, rr in enumerate(rows):
 # reading groups (row indices); the footnote (last row) is shared by both slides
 G1 = [[0], [1, 2, 3], [4, 5], [6], [7, 8], [9, 10], [11, 12, 13], [14], [15]]
 G2 = [[0], [1], [2], [3], [4], [5], [6], [7], [8, 9]]
+if os.environ.get('DUMP_ROWS'):  # row word counts + groups, for voiceover.py
+    json.dump(dict(words=[[len(r['words']) for r in rr] for rr in rows], groups=[G1, G2]), open(os.environ['DUMP_ROWS'], 'w'))
+    sys.exit(0)
 FOOT2 = 10
 
 def schedule(groups, rr, t_start, t_end, base=0.9):
@@ -61,7 +64,14 @@ def schedule(groups, rr, t_start, t_end, base=0.9):
 S1_START, S1_END, TR2, S2_START, S2_END = 9.4, 41.0, 44.0, 45.0, 54.0
 sched1, cues1 = schedule(G1, rows[0], S1_START, S1_END)
 sched2, cues2 = schedule(G2, rows[1], S2_START, S2_END)
-json.dump(dict(slide1_start=T0, slide1_groups=cues1, slide2_start=TR2, slide2_groups=cues2, end=T_END, final=56.0),
+GLINT, FOOTER_GLOW = 56.0, None
+TIMING = os.environ.get('TIMING')  # voiceover-driven timeline (see voiceover.py) overrides the word-count schedule
+if TIMING:
+    tm = json.load(open(TIMING))
+    T_END, TR2, GLINT = tm['end'], tm['tr2'], tm['glint']
+    sched1 = [tuple(x) for x in tm['rows1']]; sched2 = [tuple(x) for x in tm['rows2']]
+    FOOTER_GLOW = (tm['closing_start'], tm['closing_end'])
+if not TIMING: json.dump(dict(slide1_start=T0, slide1_groups=cues1, slide2_start=TR2, slide2_groups=cues2, end=T_END, final=56.0),
           open(os.path.join(os.path.dirname(OUT) if not PREVIEW else OUT, 'cues.json'), 'w'), indent=1)
 for k, (rr, gs) in enumerate([(rows[0], G1), (rows[1], G2)]):
     c = [cues1, cues2][k]
@@ -114,6 +124,11 @@ def frame(t):
             top = top + (1 - top) * band[..., None]
         oy = int(-BANNER_H * (1 - bt)); f[max(0, oy):BANNER_H + oy] = top[-oy if oy < 0 else 0:]
         foot = chrome[FOOTER_Y:]; fh = H - FOOTER_Y; oy = int(fh * (1 - bt))
+        if FOOTER_GLOW and FOOTER_GLOW[0] < t < FOOTER_GLOW[1] + 0.8:  # soft sweep over the footer while it is read
+            g = seg(t, FOOTER_GLOW[0], FOOTER_GLOW[1] + 0.8)
+            pos = -200 + (W + 400) * ease(g)
+            band = np.exp(-(((X[None, :] - 0.6 * np.arange(fh)[:, None]) - pos) / 160.0) ** 2) * 0.28 * math.sin(math.pi * g)
+            foot = foot + (1 - foot) * band[..., None]
         if fh - oy > 0: f[FOOTER_Y + oy:] = foot[:fh - oy]
     # slide 1 rows
     out1 = seg(t, TR2, TR2 + 0.7)
@@ -131,7 +146,7 @@ def frame(t):
         a, dy, w = reveal(t, ts)
         src = full[1]
         if i in (8, 9):  # glint across the closing tagline on the final chord
-            g = seg(t, 56.0, 56.9)
+            g = seg(t, GLINT, GLINT + 0.9)
             if 0 < g < 1:
                 pos = 300 + 1300 * ease(g)
                 band = np.exp(-((X - pos) / 70.0) ** 2)[None, :, None] * 0.55
