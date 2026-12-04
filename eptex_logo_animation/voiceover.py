@@ -138,7 +138,7 @@ if sys.argv[1] == 'timing':
     def clip(name):
         if name not in cache: cache[name] = prep(load(os.path.join(clips_dir, f'{name}.wav')))
         return cache[name]
-    R = json.load(open(rows_json)); words, (G1, G2) = R['words'], R['groups']
+    R = json.load(open(rows_json)); words, groups = R['words'], R['groups']
     place = []  # (clip name, start time)
 
     def run(groups, entries, wcount, t, gap_fn):
@@ -154,22 +154,25 @@ if sys.argv[1] == 'timing':
             place.append((e['clip'], t)); vo.append(t); t += d + gap_fn(k)
         return rows_t, vo, t
 
+    # slides: EPTC, EPTEX (both from the PPT's slide 1), summary; the next slide arrives on the beat after the last line
+    gaps = [lambda k: 0.2 if k == 0 else 0.5, lambda k: 0.5, lambda k: 0.25 if k in (2, 3, 4, 5) else 0.45]
     t_title = 9.0; place.append((N['title']['clip'], t_title))
-    rows1, vo1, t = run(G1, N['slide1'], words[0], t_title + len(clip(N['title']['clip'])) / SR + 0.35,
-                        lambda k: 0.2 if k in (0, 3) else 0.5)
-    tr2 = snap(t + 0.4)
-    rows2, vo2, t = run(G2, N['slide2'], words[1], tr2 + 1.1, lambda k: 0.25 if k in (2, 3, 4, 5) else 0.45)
+    t = t_title + len(clip(N['title']['clip'])) / SR + 0.35
+    rows, vos, tr = [], [], []
+    for k, entries in enumerate(N['slides']):
+        if k: tr.append(snap(t + 0.4)); t = tr[-1] + (0.6 if k == 1 else 1.1)  # EPTEX heading is not narrated
+        r, v, t = run(groups[k], entries, words[k], t, gaps[k]); rows.append(r); vos.append(v)
     fin = snap(t + 0.2); end = fin + 2.5
     n = int(end * SR); vo = np.zeros(n)
     for name, ts in place:
         c = clip(name); i = int(ts * SR); vo[i:i + len(c)] += c[:n - i]
     wavfile.write(os.path.join(work, 'vo.wav'), SR, vo.astype(np.float32))
-    json.dump(dict(end=end, tr2=tr2, glint=fin, rows1=rows1, rows2=rows2, closing_start=None, closing_end=None),
+    json.dump(dict(end=end, tr=tr, glint=fin, rows=rows, closing_start=None, closing_end=None),
               open(os.path.join(work, 'timing.json'), 'w'), indent=1)
-    json.dump(dict(slide1_start=8.0, slide2_start=tr2, final=fin, end=end, subtle=True,
-                   slide1_groups=vo1, slide2_groups=vo2), open(os.path.join(work, 'cues.json'), 'w'), indent=1)
-    print(f'title {t_title:.1f}s | slide1 VO {vo1[0]:.1f}s.. | slide change {tr2:.1f}s | slide2 VO {vo2[0]:.1f}-{t:.1f}s | '
-          f'final chord {fin:.1f}s | end {end:.1f}s')
+    json.dump(dict(slide1_start=8.0, transitions=tr[:-1], slide2_start=tr[-1], final=fin, end=end, subtle=True,
+                   slide1_groups=vos[0] + vos[1], slide2_groups=vos[2]), open(os.path.join(work, 'cues.json'), 'w'), indent=1)
+    print(f'title {t_title:.1f}s | EPTC VO {vos[0][0]:.1f}s.. | EPTEX slide {tr[0]:.1f}s | summary slide {tr[1]:.1f}s | '
+          f'last line ends {t:.1f}s | final chord {fin:.1f}s | end {end:.1f}s')
 
 elif sys.argv[1] == 'mix':
     work, music_p, out = sys.argv[2:5]

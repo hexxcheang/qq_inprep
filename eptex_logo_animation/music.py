@@ -218,6 +218,12 @@ if CUES:
         add(bell(pent(10 + k % 6), 1.6), t0, 0.04, pan=-0.3 + 0.08 * k)
     for k, t0 in enumerate([] if SUBTLE else CUES['slide2_groups']):
         add(bell(pent(11 + k % 6), 1.6), t0, 0.04, pan=0.3 - 0.08 * k)
+    # EPTC -> EPTEX slide change: a lighter whoosh and bell flourish (no cymbal or drum)
+    for tx in CUES.get('transitions', []):
+        add(noise_sweep(1.2, 400, 6000, q=0.45) * np.linspace(0, 1, int(1.2 * SR)) ** 2.5, tx - 1.2, 0.10)
+        add(noise_sweep(0.7, 5000, 1500, q=0.5) * np.exp(-tt(int(0.7 * SR)) * 4), tx, 0.08, pan=-0.3)
+        for i, t0 in enumerate(np.linspace(tx, tx + 0.4, 4)):
+            add(bell(pent(12 + i), 1.2), t0, 0.03, pan=0.4 - 0.25 * i)
     # transition into slide 2: riser, banner-sweep whoosh, cymbal
     add(noise_sweep(1.5, 400, 7000, q=0.45) * np.linspace(0, 1, int(1.5 * SR)) ** 2.5, s2 - 1.5, 0.16)
     add(noise_sweep(0.8, 5000, 1500, q=0.5) * np.exp(-tt(int(0.8 * SR)) * 4), s2, 0.12, pan=0.3)

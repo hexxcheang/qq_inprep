@@ -1,7 +1,8 @@
 """Slide segment of the EPTEX video: logo -> slide 1 -> slide 2, text revealed line by line.
 Usage: python3 slides.py <assets_dir> <logo_static.png> <out.mp4|preview_dir> [preview]
-assets_dir must hold full1_1080.png, full2_1080.png, chrome-1_1080.png (slides rendered at 1920x1080
-from the PPT, theme-only render) and bbox.html (pdftotext -bbox-layout of the PDF).
+assets_dir must hold full1_1080.png .. full3_1080.png, chrome-1_1080.png (slides rendered at 1920x1080
+by split_slides.py, theme-only render) and bbox.html (pdftotext -bbox-layout of the PDF).
+Slides: 1 = EPTC, 2 = EPTEX (split from the PPT's slide 1), 3 = the PPT's slide 2 summary.
 Writes cues.json (group reveal times) next to the output for music.py."""
 import sys, os, re, json, math, subprocess
 import numpy as np
@@ -15,7 +16,8 @@ T0, T_END = 8.0, 57.5           # global time span of this segment (logo part is
 BANNER_H, FOOTER_Y = 114, 984
 
 ld = lambda f: np.asarray(Image.open(os.path.join(AS, f)).convert('RGB')).astype(np.float32) / 255
-full = [ld('full1_1080.png'), ld('full2_1080.png')]
+NS = 3
+full = [ld(f'full{k + 1}_1080.png') for k in range(NS)]
 chrome = ld('chrome-1_1080.png')
 logo = np.asarray(Image.open(LOGO).convert('RGB')).astype(np.float32) / 255
 
@@ -40,17 +42,19 @@ def rows_of(pg):
         r['b0'] = int(round((rows[i - 1]['y1'] + r['y0']) / 2)) if i else int(r['y0'] - 8)
         r['b1'] = int(round((r['y1'] + rows[i + 1]['y0']) / 2)) if i + 1 < len(rows) else FOOTER_Y
     return rows
-rows = [rows_of(pages[0]), rows_of(pages[1])]
+rows = [rows_of(pg) for pg in pages[:NS]]
 for k, rr in enumerate(rows):
     print(f'slide {k + 1}:'); [print(f"  {i:2d} {r['b0']:4d}-{r['b1']:4d}  {' '.join(r['words'])[:70]}") for i, r in enumerate(rr)]
 
-# reading groups (row indices); the footnote (last row) is shared by both slides
-G1 = [[0], [1, 2, 3], [4, 5], [6], [7, 8], [9, 10], [11, 12, 13], [14], [15]]
-G2 = [[0], [1], [2], [3], [4], [5], [6], [7], [8, 9]]
+# reading groups (row indices). The footnote (last row of the EPTEX slide) stays on into the summary slide,
+# whose own copy of it (row 10, same position) is therefore not in its groups.
+GROUPS = [[[0], [1, 2, 3, 4, 5], [6, 7, 8]],
+          [[0], [1, 2, 3], [4, 5, 6], [7, 8, 9, 10], [11, 12], [13]],
+          [[0], [1], [2], [3], [4], [5], [6], [7], [8, 9]]]
+FOOT = (1, len(rows[1]) - 1)
 if os.environ.get('DUMP_ROWS'):  # row word counts + groups, for voiceover.py
-    json.dump(dict(words=[[len(r['words']) for r in rr] for rr in rows], groups=[G1, G2]), open(os.environ['DUMP_ROWS'], 'w'))
+    json.dump(dict(words=[[len(r['words']) for r in rr] for rr in rows], groups=GROUPS), open(os.environ['DUMP_ROWS'], 'w'))
     sys.exit(0)
-FOOT2 = 10
 
 def schedule(groups, rr, t_start, t_end, base=0.9):
     """Spread groups over [t_start, t_end] in proportion to reading load (words)."""
@@ -61,21 +65,22 @@ def schedule(groups, rr, t_start, t_end, base=0.9):
         t += w * scale
     return out, [t_start + sum(wts[:k]) * scale for k in range(len(groups))]
 
-S1_START, S1_END, TR2, S2_START, S2_END = 9.4, 41.0, 44.0, 45.0, 54.0
-sched1, cues1 = schedule(G1, rows[0], S1_START, S1_END)
-sched2, cues2 = schedule(G2, rows[1], S2_START, S2_END)
+# default (music-only) timeline: slide k is read during SPANS[k], slide k+1 arrives at TR[k]
+SPANS, TR = [(9.4, 21.0), (23.2, 41.2), (45.0, 54.0)], [22.2, 44.0]
+sched, cues = zip(*[schedule(g, rr, a, b) for g, rr, (a, b) in zip(GROUPS, rows, SPANS)])
+sched = [list(x) for x in sched]
 GLINT, FOOTER_GLOW = 56.0, None
 TIMING = os.environ.get('TIMING')  # voiceover-driven timeline (see voiceover.py) overrides the word-count schedule
 if TIMING:
     tm = json.load(open(TIMING))
-    T_END, TR2, GLINT = tm['end'], tm['tr2'], tm['glint']
-    sched1 = [tuple(x) for x in tm['rows1']]; sched2 = [tuple(x) for x in tm['rows2']]
+    T_END, TR, GLINT = tm['end'], tm['tr'], tm['glint']
+    sched = [[tuple(x) for x in r] for r in tm['rows']]
     FOOTER_GLOW = (tm['closing_start'], tm['closing_end']) if tm.get('closing_start') is not None else None
-if not TIMING: json.dump(dict(slide1_start=T0, slide1_groups=cues1, slide2_start=TR2, slide2_groups=cues2, end=T_END, final=56.0),
+if not TIMING: json.dump(dict(slide1_start=T0, slide1_groups=list(cues[0]) + list(cues[1]), transitions=TR[:-1],
+                              slide2_start=TR[-1], slide2_groups=list(cues[2]), end=T_END, final=56.0),
           open(os.path.join(os.path.dirname(OUT) if not PREVIEW else OUT, 'cues.json'), 'w'), indent=1)
-for k, (rr, gs) in enumerate([(rows[0], G1), (rows[1], G2)]):
-    c = [cues1, cues2][k]
-    for g, t in zip(gs, c): print(f'  slide{k + 1} {t:6.2f}s  words={sum(len(rr[i]["words"]) for i in g):3d}  {" ".join(rr[g[0]]["words"])[:50]}')
+for k, (rr, gs) in enumerate(zip(rows, GROUPS)):
+    for g, t in zip(gs, cues[k]): print(f'  slide{k + 1} {t:6.2f}s  words={sum(len(rr[i]["words"]) for i in g):3d}  {" ".join(rr[g[0]]["words"])[:50]}')
 
 # ---------- helpers ----------
 def clamp(v): return max(0.0, min(1.0, v))
@@ -117,7 +122,7 @@ def frame(t):
         top = chrome[:BANNER_H].copy()
         ta = ease(seg(t, 8.8, 9.4))  # title fades in
         if ta > 0: top = top * (1 - ta) + full[0][:BANNER_H] * ta
-        sh = seg(t, TR2, TR2 + 0.75)  # light sweep across banner at the slide change
+        sh = max([seg(t, tr, tr + 0.75) for tr in TR if t < tr + 0.75] or [0])  # light sweep across banner at each slide change
         if 0 < sh < 1:
             pos = -300 + (W + 600) * ease(sh)
             band = np.exp(-(((X[None, :] + 0.6 * np.arange(BANNER_H)[:, None]) - pos) / 90.0) ** 2) * 0.45
@@ -130,34 +135,36 @@ def frame(t):
             band = np.exp(-(((X[None, :] - 0.6 * np.arange(fh)[:, None]) - pos) / 160.0) ** 2) * 0.28 * math.sin(math.pi * g)
             foot = foot + (1 - foot) * band[..., None]
         if fh - oy > 0: f[FOOTER_Y + oy:] = foot[:fh - oy]
-    # slide 1 rows
-    out1 = seg(t, TR2, TR2 + 0.7)
-    for i, ts in sched1:
+    # earlier slides' rows fade out (staggered, drifting up) at the next slide change
+    for k in range(NS - 1):
+        out = seg(t, TR[k], TR[k] + 0.7)
+        if out >= 1 and k != FOOT[0]: continue  # gone (the EPTEX slide still holds the footnote)
+        for i, ts in sched[k]:
+            if t < ts: continue
+            a, dy, w = reveal(t, ts)
+            if (k, i) == FOOT:  # footnote persists into the summary slide
+                draw_row(f, full[k], rows[k][i], a, dy, w); continue
+            if out > 0:
+                o = clamp(out * 1.8 - i * 0.04); a *= 1 - ease(o); dy -= 14 * o
+            draw_row(f, full[k], rows[k][i], a, dy, w)
+    # summary slide rows
+    for i, ts in sched[-1]:
         if t < ts: continue
         a, dy, w = reveal(t, ts)
-        if i == len(rows[0]) - 1:  # footnote persists into slide 2
-            draw_row(f, full[0], rows[0][i], a, dy, w); continue
-        if out1 > 0:
-            o = clamp(out1 * 1.8 - i * 0.04); a *= 1 - ease(o); dy -= 14 * o
-        draw_row(f, full[0], rows[0][i], a, dy, w)
-    # slide 2 rows
-    for i, ts in sched2:
-        if t < ts: continue
-        a, dy, w = reveal(t, ts)
-        src = full[1]
+        src = full[-1]
         if i in (8, 9):  # glint across the closing tagline on the final chord
             g = seg(t, GLINT, GLINT + 0.9)
             if 0 < g < 1:
                 pos = 300 + 1300 * ease(g)
                 band = np.exp(-((X - pos) / 70.0) ** 2)[None, :, None] * 0.55
-                src = src.copy(); r = rows[1][i]; sl = src[r['b0']:r['b1']]
+                src = src.copy(); r = rows[-1][i]; sl = src[r['b0']:r['b1']]
                 src[r['b0']:r['b1']] = sl + (np.array([1.0, 0.75, 0.3]) - sl) * band * (sl.min(2, keepdims=True) < 0.8)
-        draw_row(f, src, rows[1][i], a, dy, w)
+        draw_row(f, src, rows[-1][i], a, dy, w)
     return (np.clip(f, 0, 1) * 255 + 0.5).astype(np.uint8)
 
 if PREVIEW:
     os.makedirs(OUT, exist_ok=True)
-    for t in [8.7, 43.9, 44.4, 45.6, 56.4, 57.4]:
+    for t in [float(x) for x in os.environ.get('PREVIEW_T', '8.7 20.9 22.5 23.5 40.0 43.9 44.4 45.6 56.4 57.4').split()]:
         Image.fromarray(frame(t)).save(os.path.join(OUT, f's_{t:05.1f}.png'))
 else:
     n = int(round((T_END - T0) * FPS))
