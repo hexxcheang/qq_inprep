@@ -86,35 +86,36 @@ for f in ['image2.png','image3.jpeg','image4.jpeg','image5.jpeg']:
 os.makedirs(B+'ppt/media',exist_ok=True)
 
 # --- cover
-shutil.copy(S+'stage/cover_strip.png',B+'ppt/media/cover_strip.png')
 cov=[]
-cov.append(textbox('Cover Title',0.9,1.3,11.53,1.95,[para([run('EPTC 2026 Closing Ceremony',40,DARK,b=True)],'ctr',lnPct=95000),para([run('Lucky Draw',60,COPPER,b=True)],'ctr',lnPct=95000)],anchor='ctr'))
-cov.append(textbox('Cover Subtitle',0.9,3.3,11.53,0.45,[para([run('10 prizes  ·  Prize reveal &amp; winner announcement',18,GREY)],'ctr')]))
-cov.append(picture('Prize Line-up','rId2',1.0,4.0,11.33,11.33*0.17,'Line-up of lucky draw prizes',shadow=False))
+cov.append(textbox('Cover Title',0.9,1.05,11.53,1.95,[para([run('EPTC 2026 Closing Ceremony',40,DARK,b=True)],'ctr',lnPct=95000),para([run('Lucky Draw',60,COPPER,b=True)],'ctr',lnPct=95000)],anchor='ctr'))
+cov.append(textbox('Cover Subtitle',0.9,3.0,11.53,0.45,[para([run('10 prizes  ·  Prize reveal &amp; winner announcement',18,GREY)],'ctr')]))
+TW,TH,G=2.0,2.0*2/3,0.18
+x0=(13.333-(5*TW+4*G))/2; y0=3.65
+cov_imgs=[]
+for n,(key,*_r) in enumerate(PRIZES):
+    rid=f'rId{n+2}'; f=f'prize_{key}.jpg'
+    shutil.copy(S+f'stage2/{key}.jpg',B+'ppt/media/'+f); cov_imgs.append((rid,f))
+    cov.append(picture(f'Prize Tile {n+1}',rid,x0+(n%5)*(TW+G),y0+(n//5)*(TH+G),TW,TH,_r[2].replace('&amp;','&'),round_adj=6000))
 open(B+'ppt/slides/'+order[0],'w').write(slide_xml(cov))
-open(B+'ppt/slides/_rels/'+order[0]+'.rels','w').write(rels([('rId2','cover_strip.png')]))
+open(B+'ppt/slides/_rels/'+order[0]+'.rels','w').write(rels(cov_imgs))
 
 # --- prize slides
 for (key,num,suf,title,name,detail),sf in zip(PRIZES,order[1:]):
     _id[0]=100
-    med=f'prize_{key}.jpg'; shutil.copy(S+f'stage/{key}.jpg',B+'ppt/media/'+med)
+    med=f'prize_{key}.jpg'; shutil.copy(S+f'stage2/{key}.jpg',B+'ppt/media/'+med)
     sh=[]
     if suf: truns=[run(num,28,'FFFFFF'),run(suf,28,'FFFFFF',base='30000'),run(' Prize',28,'FFFFFF')]
     else: truns=[run('Grand Prize',28,'FFFFFF')]
     sh.append(header_title(truns))
-    # photo stage
-    pw=6.75; ph=pw*1400/1800
-    sh.append(picture('Prize Photo','rId2',0.6,1.07,pw,ph,f'{title}: {name}'.replace('&amp;','&'),round_adj=3500))
-    X=7.85; RW=4.9
-    # rank badge
+    # photo stage (3:2)
+    pw=8.1; ph=pw*2/3
+    sh.append(picture('Prize Photo','rId2',0.55,1.05,pw,ph,f'{title}: {name}'.replace('&amp;','&'),round_adj=3000))
+    X=9.0; RW=3.85
     if suf: bp=[para([run(num,40,'FFFFFF',b=True),run(suf,22,'FFFFFF',b=True,base='45000')],'ctr')]
     else:   bp=[para([run('GRAND',19,'FFFFFF',b=True)],'ctr')]
-    sh.append(shape('Rank Badge',X,1.2,1.3,1.3,'ellipse',COPPER,bp,shadow=True))
-    sh.append(textbox('Prize Label',X+1.55,1.42,RW-1.55,0.9,[para([run('EPTC 2026',13,GREY,b=True,spc=300)],'l'),para([run('LUCKY DRAW',13,COPPER,b=True,spc=300)],'l')],anchor='ctr'))
-    sh.append(textbox('Prize Item',X,2.7,RW,2.15,[para([run(name,28,DARK,b=True)],'l',spcAft=8,lnPct=92000),para([run(detail,16,GREY)],'l')],anchor='ctr'))
-    sh.append(shape('Winner Box',X,5.05,RW,1.35,'roundRect',TINT))
-    sh.append(textbox('Winner Label',X+0.3,5.17,RW-0.6,0.35,[para([run('WINNER',13,COPPER,b=True,spc=400)],'l')]))
-    sh.append(textbox('Winner Name',X+0.3,5.5,RW-0.6,0.8,[para([run('',24,DARK,b=True)],'l')],anchor='ctr',autofit=True))
+    sh.append(shape('Rank Badge',X,1.75,1.3,1.3,'ellipse',COPPER,bp,shadow=True))
+    sh.append(textbox('Prize Label',X+1.5,1.95,RW-1.5,0.9,[para([run('EPTC 2026',13,GREY,b=True,spc=300)],'l'),para([run('LUCKY DRAW',13,COPPER,b=True,spc=300)],'l')],anchor='ctr'))
+    sh.append(textbox('Prize Item',X,3.35,RW,2.6,[para([run(name,28,DARK,b=True)],'l',spcAft=10,lnPct=92000),para([run(detail,16,GREY)],'l')],anchor='t'))
     open(B+'ppt/slides/'+sf,'w').write(slide_xml(sh))
     open(B+'ppt/slides/_rels/'+sf+'.rels','w').write(rels([('rId2',med)]))
 
